@@ -6,6 +6,7 @@ Driver : Data Center Driver for Linux RHEL 9 570.158.01 | Linux 64-bit RHEL 9
 
 #### STEP 1 : 檢查目前 Nvidia GPU 由什麼驅動 
 ```
+sudo dnf install -y pciutils
 sudo lspci -k | grep -A 2 -i "NVIDIA"
 ```
 沒安裝Nvidia專有驅動前，Linux應該會載入nouveau核心模組，基本上會顯示以下資訊
