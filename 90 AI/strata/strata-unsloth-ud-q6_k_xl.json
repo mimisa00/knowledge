@@ -1,0 +1,93 @@
+{
+ "exe": "/home/fusion-ap/Strata/terminal/engine/strata",
+ "args": [
+  "--pack",
+  "/home/fusion-ap/Strata-data/packs/unsloth-ud-q6_k_xl",
+  "--native",
+  "/home/fusion-ap/Strata-data/models/unsloth-UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+  "--expert-profile",
+  "/home/fusion-ap/Strata/terminal/data/expert-profile.bin",
+  "--expert-cache",
+  "auto",
+  "--prefill",
+  "auto",
+  "--spec",
+  "4",
+  "--mtp",
+  "/home/fusion-ap/Strata-data/mtp/rt",
+  "--max-context",
+  "1048576",
+  "--rope-scaling",
+  "yarn",
+  "--rope-scale",
+  "4",
+  "--kv",
+  "int8",
+  "--kv-resident",
+  "65535",
+  "--vision",
+  "--spec-min-p",
+  "0.5",
+  "--vram-reserve-mib",
+  "300"
+ ],
+ "cwd": "/home/fusion-ap/Strata/terminal",
+ "tokenizer": "/home/fusion-ap/Strata-data/packs/unsloth-ud-q6_k_xl/tokenizer",
+ "model_name": "qwen3.8-flash-next-unsloth-ud-q6_k_xl",
+ "log": "/home/fusion-ap/Strata/terminal/strata-unsloth-ud-q6_k_xl.log",
+ "lib_dirs": [
+  "/usr/local/cuda-13/bin",
+  "/usr/local/cuda-13/lib64"
+ ],
+ "port": 8000,
+ "env": {
+  "STRATA_MMQ_KQ": "1",
+  "STRATA_ROUTE_TAIL_SKIP": "0"
+ },
+ "api_monitor": true,
+ "gpu": [
+  0,
+  1
+ ],
+ "gpus_asked": true,
+ "layer_split": "auto",
+ "gpu_order": "as_given",
+ "gpu_roles": {
+  "0": "helper",
+  "1": "main"
+ },
+ "vision": {
+  "exe": "/home/fusion-ap/Strata/terminal/engine/strata-vision",
+  "mmproj": "/home/fusion-ap/Strata-data/models/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+  "model": "/home/fusion-ap/Strata-data/models/unsloth-UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+  "gpu": false,
+  "max_tokens": 300,
+  "threads": 14
+ },
+ "args_written": [
+  "--pack",
+  "/home/fusion-ap/Strata-data/packs/unsloth-ud-q6_k_xl",
+  "--native",
+  "/home/fusion-ap/Strata-data/models/unsloth-UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+  "--expert-profile",
+  "/home/fusion-ap/Strata/terminal/data/expert-profile.bin",
+  "--expert-cache",
+  "auto",
+  "--prefill",
+  "auto",
+  "--spec",
+  "4",
+  "--spec-min-p",
+  "0.5",
+  "--mtp",
+  "/home/fusion-ap/Strata-data/mtp/rt",
+  "--max-context",
+  "262144",
+  "--kv",
+  "int8",
+  "--kv-resident",
+  "32768",
+  "--vision"
+ ],
+ "state_epoch": 1
+}
