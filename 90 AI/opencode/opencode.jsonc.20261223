@@ -1,0 +1,472 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": "allow",
+    "edit": "allow",
+    // 無界限的檔案系統掃描會讓 session 靜默卡死(bash tool 沒有預設 timeout),
+    // 且 /proc/registry* 在 MINGW64 底下是整個 Windows 登錄檔,find / 實質上跑不完。
+    // 規則是「最後一條匹配的勝出」,所以 catch-all "*" 必須放在最前面。
+    // 註:這是安全帶不是牆(cd / && find . 之類繞得過去),主要規範在 AGENTS.md「Shell 約定」。
+    "bash": {
+      "*": "allow",
+      "find / *": "deny",
+      "find ~*": "deny",
+      "find $HOME*": "deny",
+      "* find / *": "deny",
+      "* find ~*": "deny",
+      "* find $HOME*": "deny"
+    },
+    // external_directory 是與 read/edit/bash 平行的獨立閘門,管的是「碰到專案根目錄外的路徑」。
+    // 判定基準是 worktree 而非 HOME,所以以 root 跑時 ~/ 一律算外部(專案在 /home/fusion-ap/ 底下),
+    // 不設就落回預設值 ask,無人值守流程會被權限框卡住。搬動專案位置解決不了,只能在這裡開。
+    // 同樣是「最後一條匹配的勝出」,catch-all "*" 放最前面;留 ask 以保住寫到專案外的攔截。
+    "external_directory": {
+      "*": "allow",
+      "/tmp/**": "allow",
+      "/etc/**": "allow",
+      "/usr/**": "allow",
+      "/root/.config/opencode/**": "allow",
+      "/root/.m2/**": "allow",
+      "/root/.ssh/**": "allow"
+    },
+    "webfetch": "allow",
+    "websearch": "allow",
+    "grep": "allow",
+    "glob": "allow",
+    "skill": "allow",
+    "question": "allow",
+    "playwright_*": "deny",
+    "context7_*": "deny"
+  },
+  // 1. 【有效】頂層原生欄位：完全停用 share 功能
+  "share": "disabled",
+  // 2. 【有效】指令覆蓋：透過 command 物件將預設指令停用與隱藏
+  "command": {
+    "init": {
+      "description": "DISABLED",
+      "template": "指令停用"
+    },
+    //"review": {
+    //  "description": "DISABLED",
+    //  "template": "指令停用"
+    //},
+    //"model": {
+    //  "description": "DISABLED",
+    //  "template": "指令停用"
+    //},
+    "agent": {
+      "description": "DISABLED",
+      "template": "指令停用"
+    },
+    //"fork": {
+    //  "description": "DISABLED",
+    //  "template": "指令停用"
+    //},
+    //"export": {
+    //  "description": "DISABLED",
+    //  "template": "指令停用"
+    //},
+    //"open": {
+    //  "description": "DISABLED",
+    //  "template": "指令停用"
+    //},
+    //"terminal": {
+    //  "description": "DISABLED",
+    //  "template": "指令停用"
+    //},
+    //"mcp": {
+    //  "description": "DISABLED",
+    //  "template": "指令停用"
+    //}
+  },
+  "model": "litellm/Qwen3.8-27B-fast",
+  "provider": {
+    //local litellm
+    "litellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Strata",
+      "options": {
+        "baseURL": "http://192.168.250.199:4000/v1",
+        "apiKey": "helloworld"
+      },
+      "models": {
+        "Qwen3.8-27B": {
+          "id": "qwen3.8-flash-next-unsloth-ud-q6_k_xl",	
+          "name": "Qwen3.8-flash-next(default)",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          "variants": {
+            "fast" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "none",
+                "temperature": 0.7,
+                "presence_penalty": 1.5,
+                "extra_body": {
+                  "top_p": 0.8,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            },
+            "low" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "low",
+                "temperature": 1.0,
+                "presence_penalty": 0.0,
+                "extra_body": {
+                  "top_p": 0.95,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            },
+            "medium" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "medium",
+                "temperature": 1.0,
+                "presence_penalty": 0.0,
+                "extra_body": {
+                  "top_p": 0.95,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            },
+            "xhigh" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "xhigh",
+                "temperature": 1.0,
+                "presence_penalty": 0.0,
+                "extra_body": {
+                  "top_p": 0.95,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            }
+          },
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "input": {
+              "image": true
+            }
+          }
+        },
+        "Qwen3.8-27B-fast": {
+          "id": "qwen3.8-flash-next-unsloth-ud-q6_k_xl",	
+          "name": "Qwen3.8-flash-next(fast)",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          //effort default
+          "options" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "none",
+                "temperature": 0.7,
+                "presence_penalty": 1.5,
+                "extra_body": {
+                  "top_p": 0.8,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+          },
+          //effort fast
+          "variants": {
+            "fast" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "none",
+                "temperature": 0.7,
+                "presence_penalty": 1.5,
+                "extra_body": {
+                  "top_p": 0.8,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            }
+          },
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "input": {
+              "image": true
+            }
+          }
+        },
+        "Qwen3.8-27B-low": {
+          "id": "qwen3.8-flash-next-unsloth-ud-q6_k_xl",	
+          "name": "Qwen3.8-flash-next(low)",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          //effort default
+          "options" :{
+              "allowed_openai_params": ["reasoning_effort"],
+              "reasoningEffort": "low",
+              "temperature": 1.0,
+              "presence_penalty": 0.0,
+              "extra_body": {
+                "top_p": 0.95,
+                "top_k": 20,
+                "min_p": 0.0,
+                "repetition_penalty": 1.0
+             }
+          },
+          "variants": {
+            "low" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "low",
+                "temperature": 1.0,
+                "presence_penalty": 0.0,
+                "extra_body": {
+                  "top_p": 0.95,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            }
+          },
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "input": {
+              "image": true
+            }
+          }
+        },
+        "Qwen3.8-27B-medium": {
+          "id": "qwen3.8-flash-next-unsloth-ud-q6_k_xl",	
+          "name": "Qwen3.8-flash-next(medium)",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          //effort default
+          "options" :{
+              "allowed_openai_params": ["reasoning_effort"],
+              "reasoningEffort": "medium",
+              "temperature": 1.0,
+              "presence_penalty": 0.0,
+              "extra_body": {
+                "top_p": 0.95,
+                "top_k": 20,
+                "min_p": 0.0,
+                "repetition_penalty": 1.0
+             }
+          },
+          "variants": {
+            "medium" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "medium",
+                "temperature": 1.0,
+                "presence_penalty": 0.0,
+                "extra_body": {
+                  "top_p": 0.95,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            }
+          },
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "input": {
+              "image": true
+            }
+          }
+        },
+        "Qwen3.8-27B-xhigh": {
+          "id": "qwen3.8-flash-next-unsloth-ud-q6_k_xl",	
+          "name": "Qwen3.8-flash-next(xhigh)",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          //effort default
+          "options" :{
+              "allowed_openai_params": ["reasoning_effort"],
+              "reasoningEffort": "xhigh",
+              "temperature": 1.0,
+              "presence_penalty": 0.0,
+              "extra_body": {
+                "top_p": 0.95,
+                "top_k": 20,
+                "min_p": 0.0,
+                "repetition_penalty": 1.0
+             }
+          },
+          "variants": {
+            "xhigh" :{
+                "allowed_openai_params": ["reasoning_effort"],
+                "reasoningEffort": "xhigh",
+                "temperature": 1.0,
+                "presence_penalty": 0.0,
+                "extra_body": {
+                  "top_p": 0.95,
+                  "top_k": 20,
+                  "min_p": 0.0,
+                  "repetition_penalty": 1.0
+               }
+            }
+          },
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "input": {
+              "image": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    // 賦予 opencode 網頁點擊能力。原本單一 "playwright" server 拆成兩支（qa / hunt）：
+    // 獨立 process、獨立 --output-dir（證據不互相混）、獨立 WERP_BROWSER_ROLE env
+    // 標記（browser_probe.py 讀它回報「誰在占瀏覽器」）。跨 flow 的瀏覽器互斥不由
+    // server 設定保證，由各 flow 用瀏覽器前跑 .opencode/scripts/browser_probe.py wait
+    // 強制（零檔案狀態，詳見 AGENTS.md「瀏覽器 session 互斥」）。
+    "playwright_qa": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--isolated", // 每次 session 用乾淨的 browser context,不留 cookie/localStorage,QA 不該汙染真實登入態
+        "--headless", // 沒有桌面環境的機器/CI 上必要
+        "--caps=tabs,storage", // tabs 給目前分頁/URL,storage 給 cookie 讀寫
+        "--output-dir=.qa-artifacts/qa"
+      ],
+      "enabled": true,
+      "env": {
+        // 1. 強制讓 Playwright 啟動的 Chromium 使用中文語系
+        "LANGUAGE": "zh_TW.UTF-8",
+        "LANG": "zh_TW.UTF-8",
+        "LC_ALL": "zh_TW.UTF-8",
+        // 2. flow 標記:browser_probe.py 讀這個 env 回報占瀏覽器的是哪支 flow
+        "WERP_BROWSER_ROLE": "qa"
+      }
+    },
+    "playwright_hunt": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--isolated",
+        "--headless",
+        "--caps=tabs,storage",
+        "--output-dir=.qa-artifacts/hunt"
+      ],
+      "enabled": true,
+      "env": {
+        "LANGUAGE": "zh_TW.UTF-8",
+        "LANG": "zh_TW.UTF-8",
+        "LC_ALL": "zh_TW.UTF-8",
+        "WERP_BROWSER_ROLE": "hunt"
+      }
+    },
+    "playwright_uiport": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--isolated",
+        "--headless",
+        "--caps=tabs,storage",
+        "--output-dir=.qa-artifacts/uiport"
+      ],
+      "enabled": true,
+      "env": {
+        "LANGUAGE": "zh_TW.UTF-8",
+        "LANG": "zh_TW.UTF-8",
+        "LC_ALL": "zh_TW.UTF-8",
+        "WERP_BROWSER_ROLE": "uiport"
+      }
+    },
+    //保留舊的 playwright 避免異常
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest",
+        "--isolated", // 每次 session 用乾淨的 browser context,不留 cookie/localStorage,QA 不該汙染真實登入態
+        "--headless", // 沒有桌面環境的機器/CI 上必要
+        "--caps=tabs,storage", // 新增:tabs 給目前分頁/URL,storage 給 cookie 讀寫
+        "--output-dir=.qa-artifacts/playwright"
+      ],
+      "enabled": true,
+      "env": {
+        // 1. 強制讓 Playwright 啟動的 Chromium 使用中文語系
+        "LANGUAGE": "zh_TW.UTF-8",
+        "LANG": "zh_TW.UTF-8",
+        "LC_ALL": "zh_TW.UTF-8",
+        // 2. flow 標記:browser_probe.py 讀這個 env 回報占瀏覽器的是哪支 flow
+        "WERP_BROWSER_ROLE": "qa"
+      }
+    },
+    // 官方套件/框架文件查詢(依名稱抓最新版本文件),僅供 librarian agent 使用
+    // 免費層即可用,速率限制較低;如需更高額度,到 https://context7.com/dashboard 申請 API key,
+    // 申請後把下面 command 陣列改成 ["npx", "-y", "@upstash/context7-mcp", "--api-key", "你的KEY"]
+    "context7": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@upstash/context7-mcp",
+        "--api-key",
+        "helloworld"
+      ],
+      "enabled": true
+    }
+  }
+}
